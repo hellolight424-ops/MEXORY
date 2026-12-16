@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#09090b">
+  <title>MEXORY — Business Control</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <div id="toast" class="toast" role="status"></div>
+  <main id="authView" class="auth-shell">
+    <section class="auth-brand">
+      <div class="brand-mark">M</div>
+      <div class="brand-word">MEXORY</div>
+      <p data-i18n="tagline">Alles voor je business. Op één plek.</p>
+      <div class="auth-decoration"><span></span><span></span><span></span></div>
+    </section>
+    <section class="auth-card">
+      <div class="auth-tabs">
+        <button class="auth-tab active" data-auth-tab="login" data-i18n="login">Inloggen</button>
+        <button class="auth-tab" data-auth-tab="signup" data-i18n="signup">Account maken</button>
+      </div>
+      <form id="loginForm" class="auth-form">
+        <h1 data-i18n="welcomeBack">Welkom terug</h1>
+        <p data-i18n="loginSubtitle">Log in op je MEXORY-werkruimte.</p>
+        <label><span data-i18n="email">E-mailadres</span><input type="email" name="email" autocomplete="email" required></label>
+        <label><span data-i18n="password">Wachtwoord</span><input type="password" name="password" autocomplete="current-password" minlength="8" required></label>
+        <button class="btn primary full" type="submit" data-i18n="login">Inloggen</button>
+        <button class="text-btn" type="button" id="forgotBtn" data-i18n="forgot">Wachtwoord vergeten?</button>
+      </form>
+      <form id="signupForm" class="auth-form hidden">
+        <h1 data-i18n="createAccount">Maak je account</h1>
+        <p data-i18n="signupSubtitle">Start je eigen overzichtelijke werkruimte.</p>
+        <label><span data-i18n="fullName">Naam</span><input name="name" autocomplete="name" maxlength="80" required></label>
+        <label><span data-i18n="email">E-mailadres</span><input type="email" name="email" autocomplete="email" required></label>
+        <label><span data-i18n="password">Wachtwoord</span><input type="password" name="password" autocomplete="new-password" minlength="8" required></label>
+        <button class="btn primary full" type="submit" data-i18n="signup">Account maken</button>
+        <small data-i18n="confirmEmail">Je ontvangt mogelijk een bevestigingsmail.</small>
+      </form>
+      <div class="auth-foot"><span>SECURE WORKSPACE</span><button id="authLang" class="language-btn">EN</button></div>
+    </section>
+  </main>
+
+  <div id="appView" class="app hidden">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#"><span class="brand-mark small">M</span><span><b>MEXORY</b><small>BUSINESS CONTROL</small></span></a>
+      <div class="nav-caption" data-i18n="workspace">WERKRUIMTE</div>
+      <nav id="mainNav">
+        <button class="nav-item active" data-page="overview"><span>◫</span><b data-i18n="overview">Overzicht</b></button>
+        <button class="nav-item" data-page="finances"><span>↗</span><b data-i18n="finances">Financiën</b></button>
+        <button class="nav-item" data-page="customers"><span>♙</span><b data-i18n="customers">Klanten</b></button>
+        <button class="nav-item" data-page="products"><span>▣</span><b data-i18n="products">Producten</b></button>
+        <button class="nav-item" data-page="orders"><span>▤</span><b data-i18n="orders">Bestellingen</b></button>
+        <button class="nav-item" data-page="tasks"><span>✓</span><b data-i18n="tasks">Taken</b></button>
+        <button class="nav-item" data-page="analytics"><span>▥</span><b data-i18n="analytics">Analyses</b></button>
+      </nav>
+      <div id="adminNavWrap" class="hidden">
+        <div class="nav-caption">ADMINISTRATION</div>
+        <button class="nav-item" data-page="admin"><span>⚙</span><b data-i18n="adminPanel">Admin Panel</b></button>
+      </div>
+      <div class="sidebar-bottom">
+        <button class="nav-item" data-page="settings"><span>⚙</span><b data-i18n="settings">Instellingen</b></button>
+        <div class="user-chip"><div class="user-avatar" id="userAvatar">M</div><div class="user-meta"><b id="userName">Gebruiker</b><small id="userEmail"></small></div><button id="logoutBtn" title="Uitloggen">↪</button></div>
+      </div>
+    </aside>
+    <section class="content">
+      <header class="topbar">
+        <div><div class="overline">MEXORY / <span id="crumb">OVERVIEW</span></div><h1 id="pageTitle" data-i18n="overview">Overzicht</h1></div>
+        <div class="top-actions"><span class="plan-chip" id="planChip">NO LICENSE</span><button class="btn outline" id="languageBtn">EN</button><button class="btn primary" id="quickAdd">＋ <span data-i18n="addNew">Nieuw toevoegen</span></button></div>
+      </header>
+
+      <section class="page active" id="page-overview">
+        <div class="stats-grid">
+          <article class="stat-card"><div class="stat-label" data-i18n="revenue">Totale omzet</div><div class="stat-value" id="totalRevenue">€ 0,00</div><div class="stat-foot" data-i18n="allIncome">Alle geregistreerde inkomsten</div><span class="stat-symbol">€</span></article>
+          <article class="stat-card"><div class="stat-label" data-i18n="expenses">Totale uitgaven</div><div class="stat-value" id="totalExpenses">€ 0,00</div><div class="stat-foot" data-i18n="allExpenses">Alle geregistreerde uitgaven</div><span class="stat-symbol">↘</span></article>
+          <article class="stat-card"><div class="stat-label" data-i18n="netResult">Netto resultaat</div><div class="stat-value" id="netResult">€ 0,00</div><div class="stat-foot" data-i18n="revenueMinusExpenses">Omzet min uitgaven</div><span class="stat-symbol">◈</span></article>
+          <article class="stat-card"><div class="stat-label" data-i18n="openOrders">Open bestellingen</div><div class="stat-value" id="openOrders">0</div><div class="stat-foot" data-i18n="awaiting">Wachten op afronding</div><span class="stat-symbol">▤</span></article>
+        </div>
+        <div class="two-col">
+          <article class="panel"><div class="panel-head"><div><h2 data-i18n="financialOverview">Financieel overzicht</h2><p data-i18n="incomeVsExpenses">Inkomsten tegenover uitgaven</p></div><div class="legend"><i></i><span data-i18n="income">Inkomsten</span><i class="gray"></i><span data-i18n="expenses">Uitgaven</span></div></div><canvas id="chart" height="230"></canvas></article>
+          <article class="panel"><div class="panel-head"><div><h2 data-i18n="recentActivity">Recente activiteit</h2><p data-i18n="latestUpdates">Laatste updates</p></div></div><div id="activity" class="activity-list"></div></article>
+        </div>
+        <article class="panel"><div class="panel-head"><div><h2 data-i18n="recentOrders">Recente bestellingen</h2><p data-i18n="latestOrders">De meest recente bestellingen</p></div><button class="btn outline small" data-goto="orders" data-i18n="viewAll">Alles bekijken</button></div><div class="table-wrap"><table><thead><tr><th data-i18n="order">Bestelling</th><th data-i18n="customer">Klant</th><th data-i18n="date">Datum</th><th data-i18n="amount">Bedrag</th><th data-i18n="status">Status</th></tr></thead><tbody id="recentOrders"></tbody></table></div></article>
+      </section>
+
+      <section class="page" id="page-finances"><article class="panel"><div class="panel-head"><div><h2 data-i18n="transactions">Transacties</h2><p data-i18n="trackMoney">Houd inkomsten en uitgaven bij.</p></div><button class="btn primary" data-add="finance">＋ <span data-i18n="addTransaction">Transactie toevoegen</span></button></div><div class="table-wrap"><table><thead><tr><th data-i18n="description">Omschrijving</th><th data-i18n="type">Type</th><th data-i18n="category">Categorie</th><th data-i18n="date">Datum</th><th data-i18n="amount">Bedrag</th><th></th></tr></thead><tbody id="financeRows"></tbody></table></div></article></section>
+      <section class="page" id="page-customers"><article class="panel"><div class="panel-head wrap"><div><h2 data-i18n="customers">Klanten</h2><p data-i18n="customerSubtitle">Beheer je klantrelaties.</p></div><div class="actions"><input id="customerSearch" class="input" placeholder="Zoek klant…"><button class="btn primary" data-add="customer">＋ <span data-i18n="addCustomer">Klant toevoegen</span></button></div></div><div class="table-wrap"><table><thead><tr><th data-i18n="name">Naam</th><th data-i18n="email">E-mail</th><th data-i18n="company">Bedrijf</th><th data-i18n="dateAdded">Toegevoegd</th><th></th></tr></thead><tbody id="customerRows"></tbody></table></div></article></section>
+      <section class="page" id="page-products"><article class="panel"><div class="panel-head"><div><h2 data-i18n="products">Producten</h2><p data-i18n="productSubtitle">Beheer producten, diensten en prijzen.</p></div><button class="btn primary" data-add="product">＋ <span data-i18n="addProduct">Product toevoegen</span></button></div><div class="table-wrap"><table><thead><tr><th data-i18n="product">Product</th><th>SKU</th><th data-i18n="price">Prijs</th><th data-i18n="stock">Voorraad</th><th></th></tr></thead><tbody id="productRows"></tbody></table></div></article></section>
+      <section class="page" id="page-orders"><article class="panel"><div class="panel-head"><div><h2 data-i18n="orders">Bestellingen</h2><p data-i18n="orderSubtitle">Volg status en waarde van je orders.</p></div><button class="btn primary" data-add="order">＋ <span data-i18n="addOrder">Bestelling toevoegen</span></button></div><div class="table-wrap"><table><thead><tr><th data-i18n="order">Bestelling</th><th data-i18n="customer">Klant</th><th data-i18n="date">Datum</th><th data-i18n="amount">Bedrag</th><th data-i18n="status">Status</th><th></th></tr></thead><tbody id="orderRows"></tbody></table></div></article></section>
+      <section class="page" id="page-tasks"><article class="panel"><div class="panel-head"><div><h2 data-i18n="tasks">Taken</h2><p data-i18n="taskSubtitle">Houd je volgende stappen overzichtelijk.</p></div><button class="btn primary" data-add="task">＋ <span data-i18n="addTask">Taak toevoegen</span></button></div><div class="table-wrap"><table><thead><tr><th data-i18n="task">Taak</th><th data-i18n="deadline">Deadline</th><th data-i18n="priority">Prioriteit</th><th data-i18n="status">Status</th><th></th></tr></thead><tbody id="taskRows"></tbody></table></div></article></section>
+      <section class="page" id="page-analytics"><div class="stats-grid"><article class="stat-card"><div class="stat-label" data-i18n="customers">Klanten</div><div class="stat-value" id="countCustomers">0</div></article><article class="stat-card"><div class="stat-label" data-i18n="products">Producten</div><div class="stat-value" id="countProducts">0</div></article><article class="stat-card"><div class="stat-label" data-i18n="orders">Bestellingen</div><div class="stat-value" id="countOrders">0</div></article><article class="stat-card"><div class="stat-label" data-i18n="avgOrder">Gem. bestelling</div><div class="stat-value" id="averageOrder">€ 0,00</div></article></div><article class="panel"><div class="panel-head"><div><h2 data-i18n="revenueByMonth">Omzet per maand</h2><p data-i18n="fromIncome">Gebaseerd op geregistreerde inkomsten</p></div></div><div id="monthlyBars" class="bar-list"></div></article></section>
+
+      <section class="page" id="page-admin">
+        <div class="admin-warning"><b>Adminruimte</b><span>Alleen beschikbaar voor accounts die in de database als admin zijn ingesteld.</span></div>
+        <div class="stats-grid"><article class="stat-card"><div class="stat-label">GEBRUIKERS</div><div class="stat-value" id="adminUsersCount">—</div></article><article class="stat-card"><div class="stat-label">ACTIEVE LICENTIES</div><div class="stat-value" id="adminLicensesCount">—</div></article><article class="stat-card"><div class="stat-label">ADMIN TEAM</div><div class="stat-value" id="adminStaffCount">—</div></article><article class="stat-card"><div class="stat-label">PAKKETTEN</div><div class="stat-value">3</div></article></div>
+        <div class="two-col">
+          <article class="panel"><div class="panel-head"><div><h2>Licentie toewijzen</h2><p>Activeer een pakket voor een bestaand account.</p></div></div><form id="licenseForm" class="stack-form"><label>Gebruiker<select id="licenseUser" required></select></label><label>Pakket<select id="licensePlan"><option value="starter">Starter — €9,99</option><option value="pro">Pro — €19,99</option><option value="business">Business — €29,99</option></select></label><label>Referentie / notitie<input id="licenseNote" maxlength="120" placeholder="Bijv. handmatig betaald"></label><button class="btn primary" type="submit">Licentie activeren</button></form></article>
+          <article class="panel"><div class="panel-head"><div><h2>Medewerker-admin toevoegen</h2><p>Geef een bestaand account adminrechten.</p></div></div><form id="staffForm" class="stack-form"><label>E-mailadres medewerker<input id="staffEmail" type="email" required placeholder="collega@example.com"></label><button class="btn primary" type="submit">Adminrechten geven</button><p class="form-hint">Verwijderen of aanpassen kan via Supabase SQL. Geef adminrechten alleen aan mensen die je vertrouwt.</p></form></article>
+        </div>
+        <article class="panel"><div class="panel-head"><div><h2>Gebruikers & licenties</h2><p>Overzicht van geregistreerde accounts.</p></div><button class="btn outline small" id="refreshAdmin">Vernieuwen</button></div><div class="table-wrap"><table><thead><tr><th>Gebruiker</th><th>E-mail</th><th>Rol</th><th>Pakket</th><th>Status</th></tr></thead><tbody id="adminUserRows"></tbody></table></div></article>
+      </section>
+
+      <section class="page" id="page-settings">
+        <div class="two-col">
+          <article class="panel"><div class="panel-head"><div><h2 data-i18n="preferences">Voorkeuren</h2><p data-i18n="chooseLanguage">Kies de weergavetaal.</p></div></div><div class="setting-row"><div><b data-i18n="language">Taal</b><small>Nederlands / English</small></div><button class="btn outline" id="settingsLang">Wisselen</button></div><div class="setting-row"><div><b data-i18n="currency">Valuta</b><small>EUR (€)</small></div><span class="pill">EUR</span></div><div class="setting-row"><div><b>Cloud database</b><small>Supabase PostgreSQL</small></div><span class="pill green">CONNECTED</span></div></article>
+          <article class="panel"><div class="panel-head"><div><h2 data-i18n="dataManagement">Gegevensbeheer</h2><p data-i18n="backupDescription">Download of herstel je werkruimte.</p></div></div><div class="setting-row"><div><b data-i18n="exportBackup">Backup exporteren</b><small>JSON-bestand</small></div><button class="btn outline small" id="exportBtn" data-i18n="export">Exporteren</button></div><div class="setting-row"><div><b data-i18n="importBackup">Backup importeren</b><small>JSON-bestand</small></div><button class="btn outline small" id="importBtn" data-i18n="import">Importeren</button><input id="importFile" type="file" accept="application/json" hidden></div></article>
+        </div>
+        <article class="panel"><div class="panel-head"><div><h2>Account</h2><p>Je bent ingelogd met je persoonlijke account.</p></div></div><div class="account-info"><span id="settingsEmail"></span><span id="settingsRole" class="pill"></span></div><p class="form-hint">Je gegevens worden online opgeslagen in je eigen account. Deel nooit je wachtwoord of Supabase service-role key.</p></article>
+      </section>
+      <footer>MEXORY © <span id="year"></span> · BUSINESS CONTROL</footer>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="modalBackdrop"><div class="modal"><div class="modal-head"><h2 id="modalTitle">Nieuw item</h2><button class="close" id="closeModal">×</button></div><form id="recordForm"><div id="modalFields" class="form-grid"></div><div class="modal-actions"><button type="button" class="btn outline" id="cancelModal" data-i18n="cancel">Annuleren</button><button type="submit" class="btn primary" data-i18n="save">Opslaan</button></div></form></div></div>
+  <div id="licenseGate" class="gate hidden"><div class="gate-card"><div class="brand-mark">M</div><h1>Je MEXORY-licentie</h1><p>Je account is aangemaakt. Kies een pakket en neem contact op met de beheerder voor activatie. Online betalingen zijn nog niet aangesloten.</p><div class="plan-cards"><div><b>STARTER</b><strong>€9,99</strong><small>Eenmalig</small></div><div class="featured"><b>PRO</b><strong>€19,99</strong><small>Eenmalig</small></div><div><b>BUSINESS</b><strong>€29,99</strong><small>Eenmalig</small></div></div><p class="gate-small">Na ontvangst van betaling activeert de beheerder je licentie in het Admin Panel.</p><button id="gateLogout" class="btn outline">Uitloggen</button></div></div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
