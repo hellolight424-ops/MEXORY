@@ -36,8 +36,46 @@ $("authLang").onclick=setLang;$("languageBtn").onclick=setLang;$("settingsLang")
 document.querySelectorAll("[data-auth-tab]").forEach(b=>b.onclick=()=>showAuth(b.dataset.authTab));
 async function ensureConfigured(){if(!configured){toast(tr("badConfig"));return false}return true}
 $("loginForm").onsubmit=async e=>{e.preventDefault();if(!await ensureConfigured())return;const f=new FormData(e.currentTarget);const {error}=await supabase.auth.signInWithPassword({email:f.get("email"),password:f.get("password")});if(error)toast(error.message);else await boot()};
-$("signupForm").onsubmit=async e=>{e.preventDefault();if(!await ensureConfigured())return;const f=new FormData(e.currentTarget);const {data,error}=await supabase.auth.signUp({email:f.get("email"),password:f.get("password"),options:{data:{full_name:f.get("name")}}});if(error)toast(error.message);else if(data.session)await boot();else{toast(lang==="nl"?"Account aangemaakt. Controleer je e-mail om te bevestigen.":"Account created. Check your email to confirm.");showAuth("login")}};
-$("forgotBtn").onclick=async()=>{if(!await ensureConfigured())return;const email=$('loginForm').elements.email.value;if(!email){toast(lang==="nl"?"Vul eerst je e-mailadres in.":"Enter your email first.");return}const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});toast(error?error.message:tr("forgotSent"))};
+$("signupForm").onsubmit = async e => {
+  e.preventDefault();
+  if (!await ensureConfigured()) return;
+
+  const f = new FormData(e.currentTarget);
+
+  const { data, error } = await supabase.auth.signUp({
+    email: f.get("email"),
+    password: f.get("password"),
+    options: {
+      data: { full_name: f.get("name") },
+      emailRedirectTo: "https://hellolight424-ops.github.io/MEXORY/"
+    }
+  });
+
+  if (error) {
+    toast(error.message);
+  } else if (data.session) {
+    await boot();
+  } else {
+    toast("Account aangemaakt. Controleer je e-mail om te bevestigen.");
+    showAuth("login");
+  }
+};
+$("forgotBtn").onclick = async () => {
+  if (!await ensureConfigured()) return;
+
+  const email = $("loginForm").elements.email.value;
+
+  if (!email) {
+    toast("Vul eerst je e-mailadres in.");
+    return;
+  }
+
+  const { error } = await supabase.auth.resetPasswordForEmail(email, {
+    redirectTo: "https://hellolight424-ops.github.io/MEXORY/"
+  });
+
+  toast(error ? error.message : tr("forgotSent"));
+};
 $("logoutBtn").onclick=logout;$("gateLogout").onclick=logout;
 async function logout(){if(supabase)await supabase.auth.signOut();user=null;profile=null;license=null;showAuth()}
 async function boot(){if(!configured){showAuth();toast(tr("connection"));return}const {data:{session}}=await supabase.auth.getSession();if(!session){showAuth();return}user=session.user;const p=await supabase.from("profiles").select("id,full_name,role").eq("id",user.id).single();if(p.error){toast(tr("error")+p.error.message);return}profile=p.data;const lic=await supabase.from("licenses").select("plan,status").eq("user_id",user.id).eq("status","active").maybeSingle();license=lic.data;showApp();$("adminNavWrap").classList.toggle("hidden",!["owner","admin"].includes(profile.role));$("settingsEmail").textContent=user.email;$("settingsRole").textContent=profile.role.toUpperCase();$("planChip").textContent=license?license.plan.toUpperCase()+" LICENSE":"NO LICENSE";if(!license&&!["owner","admin"].includes(profile.role)){$("licenseGate").classList.remove("hidden");return}await loadAll();showPage("overview")}
