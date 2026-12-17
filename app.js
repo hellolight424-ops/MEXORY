@@ -76,9 +76,159 @@ $("forgotBtn").onclick = async () => {
 
   toast(error ? error.message : tr("forgotSent"));
 };
+
+function showPasswordReset() {
+  $("authView").classList.remove("hidden");
+  $("appView").classList.add("hidden");
+  $("licenseGate").classList.add("hidden");
+
+  $("loginForm").classList.add("hidden");
+  $("signupForm").classList.add("hidden");
+  $("resetPasswordForm").classList.remove("hidden");
+
+  document.querySelectorAll(".auth-tab").forEach(b => {
+    b.classList.remove("active");
+  });
+}
+
+$("resetPasswordForm").onsubmit = async e => {
+  e.preventDefault();
+
+  const f = new FormData(e.currentTarget);
+  const password = f.get("password");
+  const confirmPassword = f.get("confirmPassword");
+
+  if (password !== confirmPassword) {
+    toast("De wachtwoorden komen niet overeen.");
+    return;
+  }
+
+  if (password.length < 8) {
+    toast("Je wachtwoord moet minimaal 8 tekens bevatten.");
+    return;
+  }
+
+
+supabase?.auth.onAuthStateChange((event, session) => {
+  if (event === "SIGNED_OUT") {
+    user = null;
+    profile = null;
+    license = null;
+    showAuth("login");
+  }
+
+  if (event === "PASSWORD_RECOVERY") {
+    showPasswordReset();
+  }
+});
+
+
+  if (error) {
+    toast(error.message);
+    return;
+  }
+
+  toast("Je wachtwoord is succesvol gewijzigd!");
+
+  await supabase.auth.signOut();
+
+  $("resetPasswordForm").reset();
+  showAuth("login");
+};
+
+$("backToLogin").onclick = () => {
+  $("resetPasswordForm").classList.add("hidden");
+  showAuth("login");
+};
 $("logoutBtn").onclick=logout;$("gateLogout").onclick=logout;
 async function logout(){if(supabase)await supabase.auth.signOut();user=null;profile=null;license=null;showAuth()}
-async function boot(){if(!configured){showAuth();toast(tr("connection"));return}const {data:{session}}=await supabase.auth.getSession();if(!session){showAuth();return}user=session.user;const p=await supabase.from("profiles").select("id,full_name,role").eq("id",user.id).single();if(p.error){toast(tr("error")+p.error.message);return}profile=p.data;const lic=await supabase.from("licenses").select("plan,status").eq("user_id",user.id).eq("status","active").maybeSingle();license=lic.data;showApp();$("adminNavWrap").classList.toggle("hidden",!["owner","admin"].includes(profile.role));$("settingsEmail").textContent=user.email;$("settingsRole").textContent=profile.role.toUpperCase();$("planChip").textContent=license?license.plan.toUpperCase()+" LICENSE":"NO LICENSE";if(!license&&!["owner","admin"].includes(profile.role)){$("licenseGate").classList.remove("hidden");return}await loadAll();showPage("overview")}
+
+async function boot() {
+  if (!configured) {
+    showAuth();
+    toast(tr("connection"));
+    return;
+  }
+
+  const { data: { session }, error: sessionError } =
+    await supabase.auth.getSession();
+
+  if (sessionError || !session) {
+    showAuth();
+    return;
+  }
+
+  user = session.user;
+
+  const p = await supabase
+    .from("profiles")
+    .select("id,full_name,role")
+    .eq("id", user.id)
+    .maybeSingle();
+
+  if (p.error) {
+    toast(tr("error") + p.error.message);
+    return;
+  }
+
+  if (!p.data) {
+    const { data: newProfile, error } = await supabase
+      .from("profiles")
+      .insert({
+        id: user.id,
+        full_name: user.user_metadata?.full_name || "",
+        role: "user"
+      })
+      .select("id,full_name,role")
+      .single();
+
+    if (error) {
+      toast("Profiel aanmaken mislukt: " + error.message);
+      return;
+    }
+
+    profile = newProfile;
+  } else {
+    profile = p.data;
+  }
+
+  const lic = await supabase
+    .from("licenses")
+    .select("plan,status")
+    .eq("user_id", user.id)
+    .eq("status", "active")
+    .maybeSingle();
+
+  if (lic.error) {
+    toast(tr("error") + lic.error.message);
+    return;
+  }
+
+  license = lic.data;
+
+  showApp();
+
+  $("adminNavWrap").classList.toggle(
+    "hidden",
+    !["owner", "admin"].includes(profile.role)
+  );
+
+  $("settingsEmail").textContent = user.email;
+  $("settingsRole").textContent = profile.role.toUpperCase();
+
+  $("planChip").textContent = license
+    ? license.plan.toUpperCase() + " LICENSE"
+    : "NO LICENSE";
+
+  if (!license && !["owner", "admin"].includes(profile.role)) {
+    $("licenseGate").classList.remove("hidden");
+    return;
+  }
+
+  await loadAll();
+  showPage("overview");
+}
+
 async function loadTable(table){const {data,error}=await supabase.from(table).select("*").order("created_at",{ascending:false});if(error)throw error;return data||[]}
 async function loadAll(){try{const [finances,customers,products,orders,tasks]=await Promise.all(["transactions","customers","products","orders","tasks"].map(loadTable));records={finances,customers,products,orders,tasks};render()}catch(e){toast(tr("error")+e.message)}}
 function showPage(p){if(p==="admin"&&!["owner","admin"].includes(profile?.role)){toast(tr("adminOnly"));return}page=p;document.querySelectorAll(".page").forEach(x=>x.classList.toggle("active",x.id==="page-"+p));document.querySelectorAll("#mainNav .nav-item,[data-page='admin']").forEach(x=>x.classList.toggle("active",x.dataset.page===p));const titleKeys={overview:"overview",finances:"finances",customers:"customers",products:"products",orders:"orders",tasks:"tasks",analytics:"analytics",admin:"adminPanel",settings:"settings"};$("pageTitle").textContent=tr(titleKeys[p]||p);$("crumb").textContent=p.toUpperCase();if(p==="admin")loadAdmin()}
