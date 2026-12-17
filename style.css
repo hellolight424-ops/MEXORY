@@ -1021,4 +1021,66 @@ footer {
 .auth-card:has(#resetPasswordForm:not(.hidden)) .auth-tabs {
   display: none;
 }
+.password-settings {
+  margin-top: 24px;
+}
 
+.password-panel {
+  margin-top: 18px;
+  padding: 22px;
+  border: 1px solid rgba(239, 48, 56, .25);
+  border-radius: 14px;
+  background: linear-gradient(145deg, #151517, #0d0d0f);
+  animation: passwordReveal .25s ease;
+}
+
+.password-panel h3 {
+  margin: 0 0 8px;
+}
+
+.password-panel p {
+  color: #a1a1aa;
+  font-size: 13px;
+  margin-bottom: 18px;
+}
+
+.password-methods {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.password-methods button {
+  flex: 1;
+  min-width: 150px;
+}
+
+.password-panel .stack-form {
+  display: grid;
+  gap: 15px;
+}
+
+.password-panel input {
+  width: 100%;
+}
+
+.password-panel button {
+  transition: .2s ease;
+}
+
+.password-panel button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0 18px rgba(239, 48, 56, .2);
+}
+
+@keyframes passwordReveal {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
