@@ -142,7 +142,134 @@ $("backToLogin").onclick = () => {
 };
 $("logoutBtn").onclick=logout;$("gateLogout").onclick=logout;
 async function logout(){if(supabase)await supabase.auth.signOut();user=null;profile=null;license=null;showAuth()}
+// PASSWORD SETTINGS
+const passwordPanel = $("passwordPanel");
+let passwordCodeSent = false;
 
+$("changePasswordBtn").onclick = () => {
+  passwordPanel.classList.toggle("hidden");
+};
+
+$("oldPasswordMethod").onclick = () => {
+  $("oldPasswordForm").classList.remove("hidden");
+  $("emailCodePanel").classList.add("hidden");
+};
+
+$("emailCodeMethod").onclick = () => {
+  $("oldPasswordForm").classList.add("hidden");
+  $("emailCodePanel").classList.remove("hidden");
+  $("passwordCodeEmail").textContent = user?.email || "";
+};
+
+function checkNewPasswords(formData) {
+  const password = formData.get("newPassword");
+  const confirm = formData.get("confirmPassword");
+
+  if (password.length < 8) {
+    toast("Je nieuwe wachtwoord moet minimaal 8 tekens bevatten.");
+    return false;
+  }
+
+  if (password !== confirm) {
+    toast("De nieuwe wachtwoorden komen niet overeen.");
+    return false;
+  }
+
+  return true;
+}
+
+// METHODE 1: OUD WACHTWOORD
+$("oldPasswordForm").onsubmit = async e => {
+  e.preventDefault();
+
+  if (!user || !supabase) return;
+
+  const form = new FormData(e.currentTarget);
+
+  if (!checkNewPasswords(form)) return;
+
+  const currentPassword = form.get("currentPassword");
+
+  const { error: verifyError } =
+    await supabase.auth.signInWithPassword({
+      email: user.email,
+      password: currentPassword
+    });
+
+  if (verifyError) {
+    toast("Je huidige wachtwoord is onjuist.");
+    return;
+  }
+
+  const { error } = await supabase.auth.updateUser({
+    password: form.get("newPassword")
+  });
+
+  if (error) {
+    toast("Wachtwoord wijzigen mislukt: " + error.message);
+    return;
+  }
+
+  e.currentTarget.reset();
+  passwordPanel.classList.add("hidden");
+  toast("Je wachtwoord is succesvol gewijzigd!");
+};
+
+// METHODE 2: E-MAILCODE VERSTUREN
+$("sendPasswordCode").onclick = async () => {
+  if (!user || !supabase) return;
+
+  const { error } = await supabase.auth.resetPasswordForEmail(
+    user.email
+  );
+
+  if (error) {
+    toast("Code versturen mislukt: " + error.message);
+    return;
+  }
+
+  passwordCodeSent = true;
+  $("emailCodeForm").classList.remove("hidden");
+  toast("Controleer je e-mail voor de verificatiecode.");
+};
+
+// E-MAILCODE CONTROLEREN EN WACHTWOORD WIJZIGEN
+$("emailCodeForm").onsubmit = async e => {
+  e.preventDefault();
+
+  if (!user || !supabase || !passwordCodeSent) return;
+
+  const form = new FormData(e.currentTarget);
+
+  if (!checkNewPasswords(form)) return;
+
+  const code = String(form.get("code")).trim();
+
+  const { error: verifyError } = await supabase.auth.verifyOtp({
+    email: user.email,
+    token: code,
+    type: "recovery"
+  });
+
+  if (verifyError) {
+    toast("De verificatiecode is ongeldig of verlopen.");
+    return;
+  }
+
+  const { error } = await supabase.auth.updateUser({
+    password: form.get("newPassword")
+  });
+
+  if (error) {
+    toast("Wachtwoord wijzigen mislukt: " + error.message);
+    return;
+  }
+
+  e.currentTarget.reset();
+  passwordCodeSent = false;
+  passwordPanel.classList.add("hidden");
+  toast("Je wachtwoord is succesvol gewijzigd!");
+};
 async function boot() {
   if (!configured) {
     showAuth();
