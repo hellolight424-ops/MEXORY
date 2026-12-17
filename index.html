@@ -39,6 +39,45 @@
         <button class="btn primary full" type="submit" data-i18n="signup">Account maken</button>
         <small data-i18n="confirmEmail">Je ontvangt mogelijk een bevestigingsmail.</small>
       </form>
+<form id="resetPasswordForm" class="auth-form hidden">
+  <h1>Nieuw wachtwoord</h1>
+  <p>Stel een nieuw wachtwoord in voor je MEXORY-account.</p>
+
+  <label>
+    <span>Nieuw wachtwoord</span>
+    <input
+      type="password"
+      name="password"
+      minlength="8"
+      autocomplete="new-password"
+      required
+    >
+  </label>
+
+  <label>
+    <span>Bevestig wachtwoord</span>
+    <input
+      type="password"
+      name="confirmPassword"
+      minlength="8"
+      autocomplete="new-password"
+      required
+    >
+  </label>
+
+  <button class="btn primary full" type="submit">
+    Wachtwoord opslaan
+  </button>
+
+  <button
+    class="text-btn"
+    type="button"
+    id="backToLogin"
+  >
+    Terug naar inloggen
+  </button>
+</form>
+
       <div class="auth-foot"><span>SECURE WORKSPACE</span><button id="authLang" class="language-btn">EN</button></div>
     </section>
   </main>
