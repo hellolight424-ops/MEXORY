@@ -232,7 +232,13 @@ async function boot() {
 async function loadTable(table){const {data,error}=await supabase.from(table).select("*").order("created_at",{ascending:false});if(error)throw error;return data||[]}
 async function loadAll(){try{const [finances,customers,products,orders,tasks]=await Promise.all(["transactions","customers","products","orders","tasks"].map(loadTable));records={finances,customers,products,orders,tasks};render()}catch(e){toast(tr("error")+e.message)}}
 function showPage(p){if(p==="admin"&&!["owner","admin"].includes(profile?.role)){toast(tr("adminOnly"));return}page=p;document.querySelectorAll(".page").forEach(x=>x.classList.toggle("active",x.id==="page-"+p));document.querySelectorAll("#mainNav .nav-item,[data-page='admin']").forEach(x=>x.classList.toggle("active",x.dataset.page===p));const titleKeys={overview:"overview",finances:"finances",customers:"customers",products:"products",orders:"orders",tasks:"tasks",analytics:"analytics",admin:"adminPanel",settings:"settings"};$("pageTitle").textContent=tr(titleKeys[p]||p);$("crumb").textContent=p.toUpperCase();if(p==="admin")loadAdmin()}
-$("mainNav").onclick=e=>{const b=e.target.closest("[data-page]");if(b)showPage(b.dataset.page)};$("adminNavWrap").onclick=e=>{const b=e.target.closest("[data-page]");if(b)showPage(b.dataset.page)};document.addEventListener("click",e=>{const b=e.target.closest("[data-goto]");if(b)showPage(b.dataset.goto);const add=e.target.closest("[data-add]");if(add)openModal(add.dataset.add);const del=e.target.closest("[data-delete]");if(del)deleteRecord(del.dataset.table,del.dataset.id)});
+$("sidebar").addEventListener("click", e => {
+  const button = e.target.closest("[data-page]");
+
+  if (button) {
+    showPage(button.dataset.page);
+  }
+});
 function rows(html){return html.length?html.join(""):`<tr><td colspan="8" class="empty">${tr("noData")}</td></tr>`}
 function pill(s){const c=["paid","completed"].includes(s)?"green":s==="pending"?"yellow":"red";return `<span class="pill ${c}">${esc(tr(s))}</span>`}
 function render(){if(!user)return;const rev=records.finances.filter(x=>x.kind==="income").reduce((a,x)=>a+Number(x.amount),0),exp=records.finances.filter(x=>x.kind==="expense").reduce((a,x)=>a+Number(x.amount),0);$("totalRevenue").textContent=money(rev);$("totalExpenses").textContent=money(exp);$("netResult").textContent=money(rev-exp);$("openOrders").textContent=records.orders.filter(x=>x.status==="pending").length;
