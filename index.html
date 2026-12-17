@@ -147,6 +147,76 @@
           <article class="panel"><div class="panel-head"><div><h2 data-i18n="dataManagement">Gegevensbeheer</h2><p data-i18n="backupDescription">Download of herstel je werkruimte.</p></div></div><div class="setting-row"><div><b data-i18n="exportBackup">Backup exporteren</b><small>JSON-bestand</small></div><button class="btn outline small" id="exportBtn" data-i18n="export">Exporteren</button></div><div class="setting-row"><div><b data-i18n="importBackup">Backup importeren</b><small>JSON-bestand</small></div><button class="btn outline small" id="importBtn" data-i18n="import">Importeren</button><input id="importFile" type="file" accept="application/json" hidden></div></article>
         </div>
         <article class="panel"><div class="panel-head"><div><h2>Account</h2><p>Je bent ingelogd met je persoonlijke account.</p></div></div><div class="account-info"><span id="settingsEmail"></span><span id="settingsRole" class="pill"></span></div><p class="form-hint">Je gegevens worden online opgeslagen in je eigen account. Deel nooit je wachtwoord of Supabase service-role key.</p></article>
+      <div class="password-settings">
+  <button type="button" class="btn primary" id="changePasswordBtn">
+    <span data-i18n="changePassword">Verander wachtwoord</span>
+  </button>
+
+  <div id="passwordPanel" class="password-panel hidden">
+    <h3 data-i18n="passwordSecurity">Wachtwoordbeveiliging</h3>
+    <p data-i18n="chooseVerification">Kies hoe je wilt verifiëren.</p>
+
+    <div class="password-methods">
+      <button type="button" class="btn outline" id="oldPasswordMethod">
+        <span data-i18n="oldPasswordMethod">Oud wachtwoord</span>
+      </button>
+      <button type="button" class="btn outline" id="emailCodeMethod">
+        <span data-i18n="emailCodeMethod">E-mailcode</span>
+      </button>
+    </div>
+
+    <form id="oldPasswordForm" class="stack-form hidden">
+      <label>
+        <span data-i18n="currentPassword">Huidig wachtwoord</span>
+        <input type="password" name="currentPassword"
+          autocomplete="current-password" minlength="8" required>
+      </label>
+      <label>
+        <span data-i18n="newPassword">Nieuw wachtwoord</span>
+        <input type="password" name="newPassword"
+          autocomplete="new-password" minlength="8" required>
+      </label>
+      <label>
+        <span data-i18n="confirmNewPassword">Bevestig nieuw wachtwoord</span>
+        <input type="password" name="confirmPassword"
+          autocomplete="new-password" minlength="8" required>
+      </label>
+      <button class="btn primary" type="submit" data-i18n="savePassword">
+        Wachtwoord opslaan
+      </button>
+    </form>
+
+    <div id="emailCodePanel" class="stack-form hidden">
+      <p>
+        <span data-i18n="codeSentTo">Verificatiecode wordt verstuurd naar:</span>
+        <b id="passwordCodeEmail"></b>
+      </p>
+      <button type="button" class="btn outline" id="sendPasswordCode"
+        data-i18n="sendCode">Verificatiecode versturen</button>
+
+      <form id="emailCodeForm" class="stack-form hidden">
+        <label>
+          <span data-i18n="verificationCode">Verificatiecode</span>
+          <input type="text" name="code" inputmode="numeric"
+            autocomplete="one-time-code" maxlength="8" required>
+        </label>
+        <label>
+          <span data-i18n="newPassword">Nieuw wachtwoord</span>
+          <input type="password" name="newPassword"
+            autocomplete="new-password" minlength="8" required>
+        </label>
+        <label>
+          <span data-i18n="confirmNewPassword">Bevestig nieuw wachtwoord</span>
+          <input type="password" name="confirmPassword"
+            autocomplete="new-password" minlength="8" required>
+        </label>
+        <button class="btn primary" type="submit" data-i18n="savePassword">
+          Wachtwoord opslaan
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
       </section>
       <footer>MEXORY © <span id="year"></span> · BUSINESS CONTROL</footer>
     </section>
