@@ -63,20 +63,22 @@ $("signupForm").onsubmit = async e => {
 $("forgotBtn").onclick = async () => {
   if (!await ensureConfigured()) return;
 
-  const email = $("loginForm").elements.email.value;
+  const email = $("loginForm").elements.email.value.trim();
 
   if (!email) {
     toast("Vul eerst je e-mailadres in.");
     return;
   }
 
-  const { error } = await supabase.auth.resetPasswordForEmail(email, {
-    redirectTo: "https://hellolight424-ops.github.io/MEXORY/"
-  });
+  const { error } = await supabase.auth.resetPasswordForEmail(email);
 
-  toast(error ? error.message : tr("forgotSent"));
+  if (error) {
+    toast("Versturen mislukt: " + error.message);
+    return;
+  }
+
+  toast("Controleer je e-mail voor de verificatiecode.");
 };
-
 function showPasswordReset() {
   $("authView").classList.remove("hidden");
   $("appView").classList.add("hidden");
@@ -178,12 +180,10 @@ $("oldPasswordForm").onsubmit = async e => {
 
   if (!checkNewPasswords(form)) return;
 
-  const currentPassword = form.get("currentPassword");
-
-  const { error: verifyError } =
+  const { data: sessionData, error: verifyError } =
     await supabase.auth.signInWithPassword({
       email: user.email,
-      password: currentPassword
+      password: form.get("currentPassword")
     });
 
   if (verifyError) {
@@ -196,13 +196,15 @@ $("oldPasswordForm").onsubmit = async e => {
   });
 
   if (error) {
-    toast("Wachtwoord wijzigen mislukt: " + error.message);
+    toast("Wijzigen mislukt: " + error.message);
     return;
   }
 
   e.currentTarget.reset();
   passwordPanel.classList.add("hidden");
-  toast("Je wachtwoord is succesvol gewijzigd!");
+
+  toast("Wachtwoord succesvol gewijzigd!");
+  await boot();
 };
 
 // METHODE 2: E-MAILCODE VERSTUREN
@@ -246,7 +248,7 @@ $("emailCodeForm").onsubmit = async e => {
   });
 
   if (verifyError) {
-    toast("Verificatie mislukt: " + verifyError.message);
+    toast("Ongeldige of verlopen code.");
     return;
   }
 
@@ -255,15 +257,15 @@ $("emailCodeForm").onsubmit = async e => {
   });
 
   if (error) {
-    toast("Wachtwoord wijzigen mislukt: " + error.message);
+    toast("Fout: " + error.message);
     return;
   }
 
-  e.currentTarget.reset();
   passwordCodeSent = false;
+  e.currentTarget.reset();
   passwordPanel.classList.add("hidden");
 
-  toast("Je wachtwoord is succesvol gewijzigd!");
+  toast("Wachtwoord succesvol gewijzigd!");
 };
 
 async function boot() {
