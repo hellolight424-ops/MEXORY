@@ -91,12 +91,13 @@ function showPasswordReset() {
   });
 }
 
+
 $("resetPasswordForm").onsubmit = async e => {
   e.preventDefault();
 
-  const f = new FormData(e.currentTarget);
-  const password = f.get("password");
-  const confirmPassword = f.get("confirmPassword");
+  const form = new FormData(e.currentTarget);
+  const password = form.get("password");
+  const confirmPassword = form.get("confirmPassword");
 
   if (password !== confirmPassword) {
     toast("De wachtwoorden komen niet overeen.");
@@ -104,37 +105,26 @@ $("resetPasswordForm").onsubmit = async e => {
   }
 
   if (password.length < 8) {
-    toast("Je wachtwoord moet minimaal 8 tekens bevatten.");
+    toast("Minimaal 8 tekens vereist.");
     return;
   }
 
-
-supabase?.auth.onAuthStateChange((event, session) => {
-  if (event === "SIGNED_OUT") {
-    user = null;
-    profile = null;
-    license = null;
-    showAuth("login");
-  }
-
-  if (event === "PASSWORD_RECOVERY") {
-    showPasswordReset();
-  }
-});
-
+  const { error } = await supabase.auth.updateUser({
+    password: password
+  });
 
   if (error) {
-    toast(error.message);
+    toast("Wachtwoord wijzigen mislukt: " + error.message);
     return;
   }
 
   toast("Je wachtwoord is succesvol gewijzigd!");
 
+  e.currentTarget.reset();
   await supabase.auth.signOut();
-
-  $("resetPasswordForm").reset();
   showAuth("login");
 };
+
 
 $("backToLogin").onclick = () => {
   $("resetPasswordForm").classList.add("hidden");
@@ -234,10 +224,14 @@ $("sendPasswordCode").onclick = async () => {
 };
 
 // E-MAILCODE CONTROLEREN EN WACHTWOORD WIJZIGEN
+
 $("emailCodeForm").onsubmit = async e => {
   e.preventDefault();
 
-  if (!user || !supabase || !passwordCodeSent) return;
+  if (!user || !supabase || !passwordCodeSent) {
+    toast("Vraag eerst een verificatiecode aan.");
+    return;
+  }
 
   const form = new FormData(e.currentTarget);
 
@@ -252,7 +246,7 @@ $("emailCodeForm").onsubmit = async e => {
   });
 
   if (verifyError) {
-    toast("De verificatiecode is ongeldig of verlopen.");
+    toast("Verificatie mislukt: " + verifyError.message);
     return;
   }
 
@@ -268,8 +262,10 @@ $("emailCodeForm").onsubmit = async e => {
   e.currentTarget.reset();
   passwordCodeSent = false;
   passwordPanel.classList.add("hidden");
+
   toast("Je wachtwoord is succesvol gewijzigd!");
 };
+
 async function boot() {
   if (!configured) {
     showAuth();
